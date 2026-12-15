@@ -1,0 +1,1714 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * The starting page's own shape, and why it is a class rather than `body` and
+   * `main`.
+   *
+   * The narrow centred column below is what the notes demo this template ships
+   * wants. It is NOT what a screen wants, and `body` and `main` are every screen:
+   * a layer rule is beaten only by a utility somebody wrote, and `flex-1` writes
+   * `flex`, not `max-width`, while nothing writes a margin or a padding for you.
+   *
+   * Measured 2026-09-02 on a real project set up from this template, with a real
+   * look emitted into it, at 1280x800. The look step draws a person one full-width
+   * page of their own app - top bar flush to the edge, content filling what is
+   * left. Drawing that same page's markup here, `main` came out 372.8 x 505.6
+   * with `max-width: 640px` and `margin: 0 433.6px` instead of 1280 x 747; and an
+   * ordinary sidebar layout - an `<aside>` beside `<main class="flex flex-1 ...">`
+   * - put `main` at 640px with two 188px gutters of empty page around it, the
+   * whole app floating 48px below the top of the window on `body`'s padding.
+   *
+   * So the shape moved onto the page that wants it. `max-width` is the column
+   * plus its own gutters because everything here is `border-box`, which is what
+   * makes the demo land pixel for pixel where it did before.
+   *
+   * This is the same trap the `button`, `input` and `label` rules below were
+   * narrowed for. It reaches `body`, `main`, `form`, `h1` and `h2` too, and those
+   * five are what a screen is made of, so their shape lives on `.starting-page`
+   * and their colour, face and size stay here where every screen wants them.
+   */
+  .starting-page {
+    margin: 0 auto;
+    max-width: calc(40rem + 2.5rem);
+    padding: 3rem 1.25rem;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * The margins moved to the starting page for the reason `.starting-page` and
+   * the form rule above give: measured 2026-09-02, the look board draws its page
+   * head as `flex flex-col gap-1` around an `h1` and a line under it, and the
+   * same markup in the app came out 5.6px taller because a bare `h1` rule was
+   * still adding a bottom margin inside a flex column that had already said what
+   * the gap was. `h2`'s was 36px above every one of them.
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  .starting-page h1 {
+    margin-bottom: 0.35rem;
+  }
+
+  .starting-page h2 {
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--card-foreground);
+  }
+
+  .notes li + li {
+    margin-top: 0.5rem;
+  }
+
+  .empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * The starting page's form, for the same reason `.starting-page` exists above.
+   * A bottom-aligned wrapping row is what the notes demo wants; it is not what
+   * every form a screen writes wants, and `<form>` is every form. Measured: a
+   * form written `flex flex-col gap-4` still came out `flex-wrap: wrap` and
+   * `align-items: flex-end`, because those two are not what `flex-col` sets.
+   */
+  .starting-page form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  /*
+   * `:not([data-slot])` on these three for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`); the kit's Label was `flex: 1 1 256px` and painted in
+   * `--muted-foreground` where it means to inherit the page's ink.
+   */
+  /* Only the notes demo needs a growing label in its wrapping form row.
+   * A plain label in a screen's column form must keep its content height. */
+  .starting-page > form > label:not([data-slot]) {
+    display: block;
+    flex: 1 1 16rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * The certificates page (`app/page.tsx` and the pieces it names).
+ *
+ * The look is the diploma: a parchment page, cream paper, iron ink, one bottle
+ * green, gold for the seal and sealing-wax red for a cancel. A certificate is
+ * drawn as a framed sheet with a seal and a stamp, and the page around it is
+ * the school's ruled register: double rules, numbered lines, slips of paper.
+ *
+ * These rules sit outside every layer on purpose, so they beat the kit's
+ * utilities for what they set. Each one sets only this page's own surfaces,
+ * shapes and spacing, never a disabled or invalid look, so the kit keeps
+ * those. The one focus look set here is a firm ring round the page's buttons
+ * and links ("Focus"); fields keep the kit's. Every colour, corner, shadow and
+ * face below reads a name.
+ *
+ * Words always sit on a plain ground (a name and its own `-foreground`, or
+ * one of the pairs the look holds: `--foreground` and `--muted-foreground` on
+ * `--background`, `--card` and `--muted`; `--primary` and `--destructive` as
+ * words on `--card` and `--background`). The ruled patterns are strips of
+ * their own with no words on them. `--chart-1`, the gold, is only ever a line
+ * or the seal's disc, never words.
+ *
+ * No face here is set in italic: a look may ship its faces upright only, and
+ * a browser would then slant one by itself.
+ */
+
+/* ------------------------------------------------------------------------ */
+/* The page's shape                                                         */
+/* ------------------------------------------------------------------------ */
+
+.cert-page {
+  min-height: 100dvh;
+  background: var(--background);
+}
+
+/* The register's edge along the top: fine green lines over one rule. No words sit on it. */
+.cert-page::before {
+  content: "";
+  display: block;
+  height: 0.625rem;
+  border-bottom: 2px solid var(--primary);
+  background: repeating-linear-gradient(90deg, var(--primary) 0 1px, transparent 1px 0.3125rem);
+}
+
+/*
+ * One column on a phone, in the order the page is written: the name, the
+ * certificate ("Verify a certificate"), how it works, the guide, the desk.
+ * On a wide window the name and "How it works" share the left column and the
+ * certificate stands beside them on the right, from the top of the page.
+ */
+.cert-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.75rem;
+  margin: 0 auto;
+  max-width: 76rem;
+  padding: 2rem 1.25rem 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .cert-shell {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    /* The second row takes whatever the certificate's column needs beyond the name. */
+    grid-template-rows: auto 1fr;
+    gap: 2.5rem 4.5rem;
+    padding: 3.25rem 2rem 6rem;
+  }
+
+  .cert-header {
+    grid-area: 1 / 1;
+  }
+
+  .cert-how {
+    grid-area: 2 / 1;
+  }
+
+  .cert-verify {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .cert-guide,
+  .cert-desk {
+    grid-column: 1 / -1;
+    margin-top: 1.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* The name                                                                 */
+/* ------------------------------------------------------------------------ */
+
+.cert-header {
+  /* The name's size follows the width of this column (`cqi` below), so its longest word always fits. */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.125rem;
+}
+
+/* "Stellar test network", and that the money is test money, before anything else. */
+.cert-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.cert-notice p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.cert-heading {
+  font-size: clamp(2.5rem, 14.5cqi, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+/* A short double rule in gold under the name. */
+.cert-flourish {
+  display: block;
+  width: 4.5rem;
+  height: 0.375rem;
+  border-top: 2px solid var(--chart-1);
+  border-bottom: 1px solid var(--chart-1);
+}
+
+.cert-lead {
+  margin: 0;
+  max-width: 30rem;
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Headings, rules and small words shared by the sections                   */
+/* ------------------------------------------------------------------------ */
+
+/* A heading with a fine double rule running from it to the column's edge. */
+.cert-rule-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.cert-rule-title::after {
+  content: "";
+  flex: 1;
+  min-width: 1.5rem;
+  height: 0.25rem;
+  border-top: 1px solid var(--input);
+  border-bottom: 1px solid var(--border);
+}
+
+.cert-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.cert-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cert-section-head h2:not(.cert-rule-title) {
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.cert-section-head p {
+  margin: 0;
+  max-width: 38rem;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+}
+
+.cert-link {
+  color: var(--primary);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.cert-link:focus-visible {
+  border-radius: var(--radius-xs);
+}
+
+/*
+ * Focus: a firm ring round the page's buttons and links, with a little ground
+ * between the ring and the control, so it shows on cream paper and beside a
+ * green button in the dark half alike. A cancel button's ring is red.
+ */
+.cert-page :is([data-slot="button"], a):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  /* The kit's soft halo would fill the gap and blur the ring, so the ring stands alone. */
+  box-shadow: none;
+}
+
+.cert-page .cert-form[data-kind="cancel"] [data-slot="button"]:focus-visible {
+  outline-color: var(--destructive);
+}
+
+/* A line that introduces the certificates under it: how many a wallet has. */
+.cert-count-line {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------------ */
+/* What the app shows, and how it works                                     */
+/* ------------------------------------------------------------------------ */
+
+.cert-how {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+/* The three facts about the public record: one ruled line each, an icon in front. */
+.cert-points {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.cert-points > li {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.6875rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.cert-points svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  color: var(--primary);
+}
+
+/* "How it works": four numbered lines of a register, the numeral hanging in front. */
+.cert-steps {
+  display: flex;
+  flex-direction: column;
+  margin: -0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cert-step;
+}
+
+.cert-steps > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  /* Two steps side by side share a row's height; each keeps its words at the top. */
+  align-content: start;
+  column-gap: 0.75rem;
+  padding: 0.875rem 0;
+  counter-increment: cert-step;
+}
+
+.cert-steps > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.cert-steps > li::before {
+  content: counter(cert-step);
+  grid-row: 1 / span 2;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--display-weight);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
+
+.cert-steps h3 {
+  grid-column: 2;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: var(--display-weight);
+  line-height: 1.3;
+}
+
+.cert-steps p {
+  grid-column: 2;
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/*
+ * A tablet's one wide column: the four steps stand two by two, so their lines
+ * stay short. On a wide window they are one list again, in the left column.
+ */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .cert-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .cert-steps > li + li {
+    border-top: 0;
+  }
+
+  .cert-steps > li:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+
+  .cert-points {
+    max-width: 44rem;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Slips (`certificate-slip.tsx`)                                           */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * A slip of paper with an icon and a few words. `rest` is a part that waits or
+ * an answer that found nothing; `care` is read-this-first, on gold leaf;
+ * `alert` is a problem, with a red edge. Its words can carry a whole wallet
+ * address, which breaks where the line ends.
+ */
+.cert-slip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 0.25rem solid var(--input);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cert-slip-icon {
+  display: grid;
+  place-items: center;
+  height: 1.40625rem;
+  color: var(--muted-foreground);
+}
+
+.cert-slip-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.cert-slip-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.cert-slip-words p {
+  margin: 0;
+}
+
+.cert-slip[data-tone="care"] {
+  border-color: var(--chart-1);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.cert-slip[data-tone="care"] .cert-slip-icon {
+  color: var(--accent-foreground);
+}
+
+.cert-slip[data-tone="care"] .cert-link {
+  color: var(--accent-foreground);
+}
+
+.cert-slip[data-tone="alert"] {
+  border-left-color: var(--destructive);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.cert-slip[data-tone="alert"] .cert-slip-icon {
+  color: var(--destructive);
+}
+
+.cert-slip[data-tone="done"] {
+  border-left-color: var(--primary);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.cert-slip[data-tone="done"] .cert-slip-icon {
+  color: var(--primary);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Verify a certificate (`certificate-verify.tsx`)                          */
+/* ------------------------------------------------------------------------ */
+
+/* The school's count as the register's figure in a gold double rule, then the sentence that says it in words. */
+.cert-school-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cert-school-line p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.cert-tally {
+  flex: none;
+  min-width: 4rem;
+  padding: 0.375rem 0.75rem;
+  border: 0.25rem double var(--chart-1);
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: var(--display-weight);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* The one field and its button, on a sheet of the counter's own paper. */
+.cert-verify-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-top: 0.1875rem double var(--primary);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/*
+ * The answer's place: the live region and, until an answer comes, the empty
+ * frame. The region stays in the page while it is empty (never hidden), so a
+ * screen reader hears each answer; it takes no room then.
+ */
+.cert-verify-answer,
+.cert-verify-result {
+  min-width: 0;
+}
+
+/* Where the certificate will show: an empty frame in a certificate's shape. */
+.cert-blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  min-height: 15rem;
+  padding: 2rem 1.5rem;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  outline: 1px dashed var(--border);
+  outline-offset: -0.5rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.cert-blank p {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+
+/* On a wide window the frame is as tall as the certificate that lands in it, so nothing jumps. */
+@media (min-width: 64rem) {
+  .cert-blank {
+    min-height: 30rem;
+  }
+}
+
+.cert-blank .cert-seal {
+  outline-style: dashed;
+  outline-color: var(--input);
+  border-color: var(--background);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* Certificates one under another: each lies wide where the column has room. */
+.cert-sheets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+/* ------------------------------------------------------------------------ */
+/* The certificate (`certificate-sheet.tsx`)                                */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * A sheet of cream paper in a double frame: a bottle green line and a gold
+ * hairline inside it. The school, the student's name large, the course, then
+ * the facts with the seal and the stamp. A cancelled one keeps every word; its
+ * frame breaks into a red dashed line, its seal goes quiet and its stamp turns
+ * red.
+ *
+ * The sheet is a container: where it is narrow (a phone, a form's column) it
+ * stands tall with the seal above the facts; from 34rem it lies wide, with the
+ * facts on the left and the seal and stamp on the right.
+ */
+.cert-sheet {
+  container-type: inline-size;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--card-foreground);
+  overflow-wrap: anywhere;
+}
+
+.cert-sheet::before,
+.cert-sheet::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.cert-sheet::before {
+  inset: 0.5rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-xs);
+}
+
+.cert-sheet::after {
+  inset: 0.8125rem;
+  border: 1px solid var(--chart-1);
+}
+
+.cert-sheet[data-state="cancelled"]::before {
+  border-color: var(--destructive);
+  border-style: dashed;
+}
+
+.cert-sheet[data-state="cancelled"]::after {
+  border-color: var(--border);
+}
+
+.cert-sheet-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.75rem 1.75rem 1.625rem;
+  text-align: center;
+}
+
+/* The top line: "Example" on the left when it is one, the certificate's number on the right. */
+.cert-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 1.5rem;
+}
+
+.cert-example {
+  border-color: var(--input);
+  letter-spacing: 0.04em;
+}
+
+.cert-title {
+  margin: 0 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.cert-school {
+  margin: 0.875rem 0 0;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: var(--display-weight);
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+
+/* A gold hairline with a small diamond in its middle, under the school's name. */
+.cert-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(12rem, 60%);
+  margin: 0.625rem 0 0.25rem;
+}
+
+.cert-ornament::before,
+.cert-ornament::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--chart-1);
+}
+
+.cert-ornament > span {
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--chart-1);
+  transform: rotate(45deg);
+}
+
+.cert-sheet[data-state="cancelled"] .cert-ornament::before,
+.cert-sheet[data-state="cancelled"] .cert-ornament::after {
+  border-top-color: var(--input);
+}
+
+.cert-sheet[data-state="cancelled"] .cert-ornament > span {
+  background: var(--input);
+}
+
+.cert-label {
+  margin: 0.875rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+
+.cert-name {
+  margin: 0.125rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 9cqi, 2.25rem);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.cert-course {
+  margin: 0.125rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/*
+ * The seal and the stamp, then the facts (in that order, so a screen reader
+ * hears the state first). Tall: the seal above the facts. Wide: the facts on
+ * the left and the seal on the right.
+ */
+.cert-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--border);
+}
+
+.cert-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 1.25rem;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+
+.cert-facts dt {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.cert-facts dd {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.4;
+}
+
+.cert-fact-wide {
+  grid-column: 1 / -1;
+}
+
+/* The seal: a gold disc with two fine rings and the kit's award icon. The seal is for the eye only; the stamp is read out. */
+.cert-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem 0.5rem;
+}
+
+.cert-seal {
+  display: grid;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border: 0.25rem double var(--card);
+  border-radius: 50%;
+  outline: 2px solid var(--chart-1);
+  outline-offset: 2px;
+  background: var(--chart-1);
+  color: var(--card);
+}
+
+.cert-seal svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cert-sheet[data-state="cancelled"] .cert-seal {
+  outline-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* The stamp: the state in large letters, pressed on a little askew, its edge over the seal's. */
+.cert-stamp {
+  margin: 0 0 0 -0.625rem;
+  padding: 0.125rem 0.75rem;
+  border: 0.1875rem double currentColor;
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--display-weight);
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+}
+
+.cert-sheet[data-state="cancelled"] .cert-stamp {
+  color: var(--destructive);
+}
+
+.cert-foot {
+  margin: 1.125rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* A crosshatch strip in gold along the sheet's lower edge. No words sit on it. */
+.cert-hatch {
+  display: block;
+  width: 100%;
+  height: 0.4375rem;
+  margin-top: 0.875rem;
+  background:
+    repeating-linear-gradient(45deg, var(--chart-1) 0 1px, transparent 1px 0.3125rem),
+    repeating-linear-gradient(-45deg, var(--chart-1) 0 1px, transparent 1px 0.3125rem);
+  opacity: 0.55;
+}
+
+.cert-sheet[data-state="cancelled"] .cert-hatch {
+  background:
+    repeating-linear-gradient(45deg, var(--input) 0 1px, transparent 1px 0.3125rem),
+    repeating-linear-gradient(-45deg, var(--input) 0 1px, transparent 1px 0.3125rem);
+}
+
+@container (min-width: 34rem) {
+  .cert-sheet-body {
+    padding: 2rem 2.5rem 1.75rem;
+  }
+
+  .cert-school {
+    font-size: 1.25rem;
+  }
+
+  .cert-name {
+    font-size: clamp(2.25rem, 7.5cqi, 3rem);
+  }
+
+  .cert-course {
+    font-size: 1.3125rem;
+  }
+
+  .cert-bottom {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .cert-facts {
+    flex: 1;
+    width: auto;
+  }
+
+  .cert-seal {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .cert-stamp {
+    font-size: 1.375rem;
+  }
+}
+
+/* A certificate that appears rises a little, and its stamp is pressed on just after. Once. */
+@media (prefers-reduced-motion: no-preference) {
+  .cert-sheet {
+    animation: cert-rise 220ms ease-out backwards;
+  }
+
+  .cert-stamp {
+    animation: cert-press 260ms ease-out 180ms backwards;
+  }
+}
+
+@keyframes cert-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+}
+
+@keyframes cert-press {
+  from {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* The guide to publishing (`certificate-guide.tsx`)                        */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * An open letter. On a phone: what is missing, the three steps with the two
+ * values, then what cannot be changed later. On a wide window the last of
+ * those moves under the first, and the steps stand beside both.
+ */
+.cert-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-top: 0.1875rem double var(--chart-1);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+@media (min-width: 64rem) {
+  .cert-guide {
+    /*
+     * The guide's two columns are the page's own two columns (`subgrid`), so its
+     * steps start where the certificate's column starts. Its edges are the
+     * page's edges; the padding only moves the words in from them.
+     */
+    grid-template-columns: subgrid;
+    /* The first row is only as tall as the heading, so the note under it follows at once. */
+    grid-template-rows: auto 1fr;
+    gap: 1.5rem 4.5rem;
+    padding: 2.25rem 2rem;
+  }
+
+  .cert-guide-head {
+    grid-area: 1 / 1;
+  }
+
+  .cert-guide-steps {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .cert-guide-fixed {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+}
+
+.cert-guide-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.cert-guide-head h2 {
+  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.cert-guide-head p {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+}
+
+.cert-guide-steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cert-guide-step;
+}
+
+.cert-guide-steps > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding: 0.75rem 0;
+  counter-increment: cert-guide-step;
+}
+
+.cert-guide-steps > li:first-child {
+  padding-top: 0;
+}
+
+.cert-guide-steps > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.cert-guide-steps > li::before {
+  content: counter(cert-guide-step);
+  grid-row: 1 / span 2;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--display-weight);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
+
+.cert-guide-steps > li > p {
+  grid-column: 2;
+  margin: 0;
+  align-self: center;
+}
+
+/* The two values, each on a slip of its own, as blanks to fill in. */
+.cert-guide-values {
+  /* On a phone the slips take the list's whole width; from 40rem they sit under their step's words. */
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .cert-guide-values {
+    grid-column: 2;
+  }
+}
+
+.cert-guide-values > li,
+.cert-guide-fixed {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.cert-guide-values > li {
+  padding: 0.75rem 0.875rem;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.cert-guide-values svg,
+.cert-guide-fixed svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1875rem;
+  color: var(--primary);
+}
+
+/* What cannot be taken back after the publish. */
+.cert-guide-fixed {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------------ */
+/* The school's desk (`certificate-desk.tsx`, `wallet-card.tsx`)            */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * The note that what is written is public, then the counter itself: the
+ * wallet card's place at rest while the desk is closed, the wallet card once
+ * the school is read. Side by side on a wide window, in the page's own two
+ * columns. Once the two forms are on the card it needs the whole width, so
+ * the note goes above it.
+ */
+.cert-desk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .cert-desk-body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.5rem 4.5rem;
+  }
+
+  .cert-desk-body:has(.cert-forms) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A note in the register's margin: one gold rule beside it. The double green frame is the certificate's alone. */
+.cert-public-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.875rem;
+  max-width: 40rem;
+  padding: 0.125rem 0 0.125rem 1.125rem;
+  border-left: 0.1875rem solid var(--chart-1);
+  color: var(--foreground);
+}
+
+.cert-public-note svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1875rem;
+  color: var(--primary);
+}
+
+.cert-public-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: var(--display-weight);
+}
+
+.cert-public-note p:not(.cert-public-title) {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/*
+ * The wallet card's place while the desk is closed: the card's shape at rest,
+ * with a dashed edge, the muted ground and no shadow. Its title, why it is
+ * closed, and what will open here. Nothing to press.
+ */
+.cert-closed-desk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.875rem;
+  padding: 1.375rem 1.5rem;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.cert-closed-desk > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.25rem;
+  color: var(--muted-foreground);
+}
+
+.cert-closed-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.cert-closed-words h3 {
+  margin: 0 0 0.125rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: var(--display-weight);
+  line-height: 1.3;
+}
+
+.cert-closed-words p {
+  margin: 0;
+}
+
+.cert-closed-next {
+  color: var(--muted-foreground);
+}
+
+/* The wallet card: the kit's card on the counter's paper, with the look's own shadow. */
+.cert-wallet-card {
+  border-top: 0.1875rem double var(--primary);
+  box-shadow: var(--shadow);
+  font-size: 0.9375rem;
+}
+
+.cert-wallet-card [data-slot="card-title"] {
+  font-size: 1.1875rem;
+}
+
+.cert-wallet-line {
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cert-wallet-facts {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 1.5rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cert-wallet-facts dt {
+  color: var(--muted-foreground);
+}
+
+.cert-wallet-facts dd {
+  margin: 0;
+}
+
+/* Under a waiting button: what the wallet is doing. */
+.cert-wait-line {
+  margin: 0.5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+/* The two forms: side by side where there is room, each under its own double rule. */
+.cert-forms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+@media (min-width: 52rem) {
+  .cert-forms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+.cert-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 0.1875rem double var(--primary);
+}
+
+.cert-form[data-kind="cancel"] {
+  border-top-color: var(--destructive);
+}
+
+.cert-form-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: var(--display-weight);
+}
+
+.cert-form-intro {
+  margin: -0.5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+/* A give or a cancel that went through: a slip with its line and the link, then the certificate itself. */
+.cert-done {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+}

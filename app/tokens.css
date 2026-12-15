@@ -1,0 +1,91 @@
+/*
+ * The chosen look, written by Tellop when the look-and-feel step was approved.
+ *
+ * This store app ships its own: the diploma. A parchment page, fresh cream
+ * paper for cards and certificates, dark iron ink for words, one bottle green
+ * with cream words on it, gold leaf for the seal, sealing-wax red for a
+ * cancel, small 4px corners and the low soft shadow of a sheet lying on a desk.
+ *
+ * Whole-file: Tellop rewrites this file rather than editing parts of it, so
+ * anything added here is replaced the next time the look changes. Everything
+ * else reads these names - see app/globals.css.
+ *
+ * The app is light. The .dark set below is the same theme's dark half, kept
+ * for later: nothing here or in the app turns it on, and nothing should be
+ * added that does.
+ */
+
+:root {
+  color-scheme: light;
+  --background: #f2ead7;
+  --foreground: #221d15;
+  --card: #fbf7ea;
+  --card-foreground: #221d15;
+  --popover: #fbf7ea;
+  --popover-foreground: #221d15;
+  --primary: #174a37;
+  --primary-foreground: #fbf7ea;
+  --secondary: #e6dbbd;
+  --secondary-foreground: #221d15;
+  --muted: #ebe2c9;
+  --muted-foreground: #5a523d;
+  --accent: #ecd9a2;
+  --accent-foreground: #221d15;
+  --destructive: #96281b;
+  --destructive-foreground: #fdf6e6;
+  --border: #d5c8a4;
+  --input: #8c7b52;
+  --ring: #174a37;
+  --chart-1: #9c6f14;
+  --chart-2: #174a37;
+  --chart-3: #96281b;
+  --chart-4: #66794a;
+  --chart-5: #6b5a3c;
+  --sidebar: #ebe2c9;
+  --sidebar-foreground: #221d15;
+  --sidebar-primary: #174a37;
+  --sidebar-primary-foreground: #fbf7ea;
+  --sidebar-accent: #ecd9a2;
+  --sidebar-accent-foreground: #221d15;
+  --sidebar-border: #d5c8a4;
+  --sidebar-ring: #174a37;
+  --radius: 4px;
+  --shadow: 0 1px 1px rgba(58, 44, 14, 0.1), 0 14px 30px -18px rgba(58, 44, 14, 0.42);
+}
+
+.dark {
+  --background: #101d17;
+  --foreground: #efe7d0;
+  --card: #17281f;
+  --card-foreground: #efe7d0;
+  --popover: #17281f;
+  --popover-foreground: #efe7d0;
+  --primary: #8fcbad;
+  --primary-foreground: #0c1c15;
+  --secondary: #223a2e;
+  --secondary-foreground: #efe7d0;
+  --muted: #1c3127;
+  --muted-foreground: #b5ae93;
+  --accent: #40391f;
+  --accent-foreground: #f3e9c8;
+  --destructive: #f08f80;
+  --destructive-foreground: #2b0e09;
+  --border: #2e4a3c;
+  --input: #5f8472;
+  --ring: #8fcbad;
+  --chart-1: #dcb150;
+  --chart-2: #8fcbad;
+  --chart-3: #f08f80;
+  --chart-4: #a9bd80;
+  --chart-5: #c9b78f;
+  --sidebar: #17281f;
+  --sidebar-foreground: #efe7d0;
+  --sidebar-primary: #8fcbad;
+  --sidebar-primary-foreground: #0c1c15;
+  --sidebar-accent: #40391f;
+  --sidebar-accent-foreground: #f3e9c8;
+  --sidebar-border: #2e4a3c;
+  --sidebar-ring: #8fcbad;
+  --radius: 4px;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 14px 30px -18px rgba(0, 0, 0, 0.7);
+}
